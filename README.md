@@ -38,7 +38,7 @@ QELM/
 ## Running it
 
 ```bash
-make
+g++ -std=c++17 src/*.cpp -Iinclude -o qelm
 ./qelm data/input.txt data/output.txt
 ```
 
