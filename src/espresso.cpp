@@ -1,5 +1,7 @@
 #include "espresso.hpp"
 #include "utils.hpp"
+#include "term.hpp"
+#include "combine.hpp"
 #include <map>
 #include <set>
 #include <algorithm>
@@ -143,7 +145,9 @@ vector<Term> extractEssential(const vector<Term>& reduced, const vector<Term>& o
 vector<Term> runEspressoOnce(const vector<Term>& onSet, const vector<Term>& dcSet, int numVars) {
     vector<Term> expanded = expand(onSet, dcSet, numVars);
     vector<Term> reduced = reduce(expanded, onSet, numVars);
-    return extractEssential(reduced, onSet, numVars);
+    vector<Term> ans = extractEssential(reduced, onSet, numVars);
+    ans = combineTerms(ans);
+    return ans;
 }
 
 
@@ -162,5 +166,32 @@ vector<Term> runEspressoMultiple(const vector<Term>& onSet, const vector<Term>& 
         }
     }
 
-    return best;
+    return combineTerms(best);
+}
+
+
+vector<string> espressoTermsToSOP(const vector<vector<Term>>& minimizedPerOutput, int numVars) {
+    vector<string> expressions;
+
+    for (const auto& terms : minimizedPerOutput) {
+        string sop;
+
+        for (size_t i = 0; i < terms.size(); i++) {
+            const string& bin = terms[i].getBinary();
+            string term;
+
+            for (int j = 0; j < numVars; j++) {
+                if (bin[j] == '-') continue;
+                term += (bin[j] == '1') ? ('A' + j) : ('A' + j);
+                if (bin[j] == '0') term += '\'';
+            }
+
+            sop += term;
+            if (i != terms.size() - 1) sop += " + ";
+        }
+
+        expressions.push_back(sop);
+    }
+
+    return expressions;
 }
